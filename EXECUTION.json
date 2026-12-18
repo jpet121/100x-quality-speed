@@ -1,0 +1,169 @@
+{
+  "version": 4,
+  "manual_start_required": true,
+  "default_mode": "standard",
+  "instructions": "INSTRUCTIONS.md",
+  "modes": {
+    "standard": {
+      "command_paragraph": 2,
+      "start": "immediate",
+      "automatic_restart": false,
+      "resume": "verified checkpoint on manual invocation",
+      "background_worker": false,
+      "deadline": null,
+      "procedure": [
+        "Use shared startup. Work in-session only. Resume interruptions manually.",
+        "Write reply.json in the run directory. Run python3 -B control.py finish ID. Resolve evidence gaps on refusal.",
+        "On cancellation create the run’s STOP file and use finish."
+      ],
+      "outcome_policy": "shared",
+      "terminal_statuses": [
+        "complete",
+        "verified_diminishing_returns",
+        "blocked"
+      ]
+    },
+    "overnight": {
+      "command_paragraph": 1,
+      "requires_explicit_request": true,
+      "start": "immediate",
+      "scope": "current run only",
+      "automatic_approval_review": true,
+      "automatic_restart": true,
+      "checkpoint_recovery": true,
+      "temporary_supervisor": true,
+      "recurring_schedule": false,
+      "deadline": {
+        "local_time": "08:00",
+        "calendar_days_after_request": 1,
+        "timezone": "user local at original request",
+        "persist_absolute_instant": true,
+        "recalculate_on_restart": false
+      },
+      "procedure": [
+        "Record original offset-aware request time and IANA zone. Verify Linux Codex CLI, login, permissions, automatic review and temporary process support.",
+        "Use shared startup once. Preserve the computed deadline through delays and recovery. Never start after expiry.",
+        "From this folder run python3 -B overnight.py --prepared-run ID once in a temporary process. Never nest launches or install timers.",
+        "Verify owner, live supervisor PID, running phase and worker activity before claiming unattended operation. Investigate early exits and reconcile ownership.",
+        "Checkpoint at least every ten minutes. After 45 minutes without log or checkpoint activity treat the worker as interrupted.",
+        "The supervisor holds the lock, checks current evidence and retries unfinished workers with backoff. Reconcile progress.json, checkpoint and disk.",
+        "Cancel via .runs/<id>/STOP and confirm shutdown. Check cancellation before recovery. Never recreate cancelled or expired runs.",
+        "After supervisor failure verify owner, child exit and absence of other writers. Disclose missing capabilities. Never bypass refusals.",
+        "Continue safely in foreground under the original owner and cutoff where possible. Never restart on reboot or login.",
+        "Save last_run, clear active_run and release matching ownership only. Reconcile interrupted cleanup on the next explicit invocation."
+      ],
+      "helper": "overnight.py",
+      "outcome_policy": "shared",
+      "terminal_statuses": [
+        "complete",
+        "verified_diminishing_returns",
+        "blocked",
+        "cancelled",
+        "expired"
+      ]
+    }
+  },
+  "schedule": null,
+  "mission": "MISSION.md",
+  "checkpoint": "OPTIMIZATION_STATE.json",
+  "goals": {
+    "speed_ratio_per_build": 100,
+    "defect_reduction_factor_per_build": 100,
+    "applicable_checks_pass_percent": 100,
+    "allowed_regressions": 0,
+    "policy": "100x ratios are aspirational unless explicitly mandatory. Required outcomes, all applicable gates and zero regressions are binding."
+  },
+  "authority": {
+    "engineering_discretion": "Full within scope",
+    "routine_confirmation": false,
+    "allowed": [
+      "inspect",
+      "back up",
+      "profile",
+      "experiment",
+      "redesign",
+      "modify",
+      "test",
+      "benchmark",
+      "stage specific local changes",
+      "revert own unsuccessful edits",
+      "update checkpoint and local evidence",
+      "maintain DEBUG.md and its checkpoint index",
+      "manage only the current run’s lock, local evidence, cancellation and explicitly requested temporary overnight supervision"
+    ],
+    "limits": [
+      "Respect platform permissions and automatic review where available. Preserve Git work and private records.",
+      "No commits, pushes, publication, external messages, persistent permission changes or future jobs. Supervise only an explicitly authorized overnight run."
+    ]
+  },
+  "codex_token_mods": {
+    "required": true,
+    "root": "Find local Codex-Token-Mods, including sibling installations.",
+    "start": "Read START_HERE.md and local guidance. Run python3 plugins/token-mods/mods.py list from its root. Use applicable helpers throughout.",
+    "measurement": "Claim verified savings only. Separate preview bytes from provider tokens.",
+    "fallback": "Report unavailable helpers and causes. Continue with targeted reads, compact checkpoints and remaining tools. Retry when conditions change."
+  },
+  "loop": [
+    "Follow MISSION.md and the debug audit. Check history before retries. Preserve originals and verify a fresh rollback before editing.",
+    "Compare identical workloads and expected outcomes. Include normal, boundary, malformed, interrupted and recovery cases. Never drop assertions or failing cases.",
+    "Record findings and unresolved issues before checkpointing. Save iteration, target and area status, evidence, failed hypotheses, blockers and next action.",
+    "Preserve active_run. Back up valid state. Verify temporary sibling JSON before atomic replacement. On failure save and report a permitted recovery copy.",
+    "Run python3 -B control.py checkpoint ID after each state update. Preserve the full inventory. Reassess all areas and continue meaningful work."
+  ],
+  "measurement": {
+    "speed": "Interleave matched runs. Divide prior median by current median. For combined workloads divide sums of matched times. Report (ratio − 1) × 100% separately from elapsed reduction. Verify equivalent outputs. Include sample counts and variance.",
+    "quality": "Compare reliability, accuracy and errors at equal exposure. Report passes, failures, percentage points and relative change. 100× means 99% fewer defects. Mark zero-denominator ratios unavailable. Separate new tests until paired.",
+    "report": "Label original and first executable baselines separately. Include workload, sources, sample counts, tests, regressions and limitations. Never generalize one operation to whole-project speed."
+  },
+  "debug": {
+    "file": ".runs/<id>/DEBUG.md",
+    "modes": [
+      "standard",
+      "overnight"
+    ],
+    "audit_at": [
+      "start",
+      "resume",
+      "before changes",
+      "after each experiment",
+      "before promotion",
+      "before handoff"
+    ],
+    "rules": [
+      "Apply DEBUG.md at each audit. Distinguish verified results, static checks, lessons and unresolved findings. Exclude secrets and private inputs.",
+      "Preserve conflicting obligations. Resolve within authority or hold affected edits and document the decision needed. Never weaken checks.",
+      "Require reproduction, correction and regression checks before closing. Reopen recurrences. Retry only with a changed premise.",
+      "Append events before checkpointing. Use latest dated event per ID. Synchronize open IDs and last event. Recover both records from evidence.",
+      "On write failure keep recovery copies of both files and report their locations."
+    ]
+  },
+  "startup": [
+    "Read MISSION.md, EXECUTION.json, OPTIMIZATION_STATE.json and DEBUG.md here. Use current-request paths only. Remote, API and service operations require explicit approval.",
+    "Managed workers verify owner and active_run, then skip prepare. Fresh launches check permissions, mode, tools and locks.",
+    "Never force ownership. Verify supervisor, worker and recovery processes exited before preserving stale locks and reconciling edits. Age proves nothing.",
+    "Run python3 -B control.py prepare MODE --target PATH [--target OTHER] --objective REQUEST from here. Quote arguments separately. Include every user constraint.",
+    "Use --mandatory-100x only when both ratios are mandatory. Track individual obligations with mandatory_met. Overnight also requires --requested-at ORIGINAL_ISO_OFFSET_TIME --timezone IANA_ZONE.",
+    "Use the printed ID throughout. Prepare claims ownership, saves previous state and records canonical paths. Keep .runs/<id>/scope.json immutable.",
+    "Keep DEBUG.md, REPORT.md and evidence in that run directory. The helper maintains areas.json. Repair failed checkpoints before promotion.",
+    "Respect permissions. A single file grants no parent access. Back up bytes and metadata. Preserve Git index, tracked and untracked work. Never stage unrelated changes.",
+    "Check .runs/<prior_run>/final-state.json for the latest exact target set. Verify objectives, DEBUG.md, evidence and live hashes before reuse.",
+    "For changed selections reconcile each overlapping path separately. Keep prior IDs for provenance only. Never transfer issues or authority across projects.",
+    "Use migration.debug and migration.original for archived records. Resolve migration.best_verified relative to the prior job.",
+    "Preserve malformed checkpoints. Recover verified fields from last-valid.json and disk. Continue safe independent work without inferring launch authority."
+  ],
+  "outcomes": {
+    "continue": "Default for any pending, missing, active, unverified or valuable area. Rotate promptly. Skip parked areas.",
+    "complete": "All targets verified and goals met. No open issues or blockers.",
+    "verified_diminishing_returns": "All targets verified. Every area complete or individually verified_diminishing_returns. Require a supported review per target missing aspirational goals. Disclose shortfalls. No open issues, blockers or unmet obligations.",
+    "blocked": "Exhaust safe alternatives in each remaining blocked area. Verify all others. Record specific blockers in checkpoint and reply.",
+    "cancelled_or_expired": "Stop immediately. Preserve verified work. Never claim success.",
+    "reply": "Supply status, summary and next_action strings plus a blockers array. Standard writes reply.json. Overnight returns the schema reply. Only helpers release ownership.",
+    "evidence": "Maintain REPORT.md. Use relative evidence paths to nonempty files within this job. Require fresh validation.",
+    "state": "Preserve active_run. Key builds by canonical path. Include run_id, evidence, inventory_complete, goals_met, status and areas. Keep blockers and debug.open_ids current.",
+    "areas": "Use stable area names. Never delete entries. Include evidence and status per area. Use pending, in_progress, complete, verified_diminishing_returns or blocked. Record reason and alternatives_tried for blockers.",
+    "gates": "Confirm scope before inventory_complete=true. Mark targets verified after final integration gates or blocked after exhausting remaining work. Require gates_passed=true, regressions=0 and mandatory_met=true for finished areas and verified targets. Record actual attainment of both ratios in goals_met.",
+    "review": "Each parked area needs review with meaningful_work_remaining=false and nonempty comparison, best_verified, remaining and rationale strings. List three distinct recent approaches in approaches. Include approach, result and evidence per entry. Explain fewer with why_fewer. Document measured costs and benefits."
+  },
+  "base_directory": ".",
+  "selection": "Use one --target per explicitly selected absolute path. No defaults."
+}
