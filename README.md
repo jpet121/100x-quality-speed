@@ -1,6 +1,35 @@
 # 100X Quality & Speed
 
-Give a coding agent a project and a measurable goal. It establishes a baseline, tests changes against the same workload and records which improvements survived verification. The name expresses ambition. Actual gains depend on the project.
+Test performance optimization ideas against the same workload and keep a record of which changes passed verification.
+
+**Who it helps**
+
+Developers who need evidence that a change helped.
+
+## Why it matters
+
+A faster run can reflect a smaller workload.
+
+The agent measures a baseline and repeats the same task after each change.
+
+## Quick start
+
+Use a separate workflow folder, Python 3 and a coding agent with access to the project tests.
+
+1. Choose one measurable goal.
+2. Adapt the example request below to your project path and goal.
+
+**Expected result**
+
+You can compare each verified result with the starting measurement.
+
+## Limits
+
+The name expresses ambition. Actual gains depend on the workload.
+
+## Help
+
+Read [the mission](MISSION.md) for the operating rules.
 
 ## Try it
 
