@@ -30,6 +30,7 @@ def _run_spec(args):
     run = dict(id=key, mode=args.mode, phase="running", targets=paths, identity=identity(paths),
                objective=args.objective, mandatory_100x=args.mandatory_100x)
     if args.mode == "overnight":
+        o.require_linux()
         if not args.requested_at or not args.timezone:
             raise ValueError("Supply original offset-aware request time and IANA timezone")
         run.update(phase="prepared", requested_at=args.requested_at, timezone=args.timezone)

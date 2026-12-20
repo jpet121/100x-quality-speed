@@ -39,9 +39,11 @@ Keep this folder outside the project. Open it with a coding agent that can run P
 
 Standard mode works in the current session. A single run can explore multiple approaches. When one area stops yielding worthwhile gains, the agent parks that area and continues elsewhere. New evidence can reopen it.
 
-See [launch prompts](INSTRUCTIONS.md) for standard and overnight runs. Overnight recovery requires a compatible host and keeps the original deadline. The Python scripts manage run state. The coding agent performs the optimization.
+See [launch prompts](INSTRUCTIONS.md) for standard and overnight runs. Standard mode also works on Windows. Overnight recovery requires Linux and keeps the original deadline. The Python scripts manage run state. The coding agent performs the optimization.
 
 ## Verify and protect your work
+
+On Windows, install `tzdata` in your test environment for the time zone checks. Use `python` in place of `python3`.
 
 Run `python3 -B -m unittest test_control` to test the controls. Review [the mission](MISSION.md) for evidence requirements and [debugging guidance](DEBUG.md) for unresolved issues.
 

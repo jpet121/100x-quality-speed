@@ -10,6 +10,13 @@ from pathlib import Path
 from policy import DIMINISHED, decision
 
 
+def redirected_directory(link, target):
+    if sys.platform == "win32":
+        subprocess.run(["cmd", "/d", "/c", "mklink", "/J", str(link), str(target)], check=True)
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
 class Controls(unittest.TestCase):
     def setUp(self):
         td = tempfile.TemporaryDirectory()
@@ -97,7 +104,12 @@ class Controls(unittest.TestCase):
         review["why_fewer"]="No third viable approach after audit"
         self.assertEqual(decision(self.reply,self.s,self.job),DIMINISHED)
         (self.job/"cases").unlink()
-        (self.job/"cases").symlink_to(self.state)
+        if sys.platform == "win32":
+            redirected_directory(self.job / "redirect", self.root)
+            self.area["evidence"] = "redirect/" + self.state.name
+            (self.job / "cases").write_text("Matched cases")
+        else:
+            (self.job / "cases").symlink_to(self.state)
         self.assertEqual(decision(self.reply,self.s,self.job),"continue")
 
     def test_complete_and_blocked(self):
@@ -153,6 +165,15 @@ class Controls(unittest.TestCase):
             self.assertIn("--approve-for-me",args)
             self.assertIn(DIMINISHED,o.SCHEMA["properties"]["status"]["enum"])
 
+    def test_unsupported_host_rejects_overnight_before_writing(self):
+        from unittest.mock import patch
+        import control
+        with patch.object(sys, "platform", "win32"), self.assertRaisesRegex(ValueError, "requires Linux"):
+            control._run_spec(type("Args", (), dict(target=self.paths, mode="overnight",
+                             objective="test", mandatory_100x=False))())
+        self.assertIsNone(json.loads(self.state.read_text())["active_run"])
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux process groups and advisory locks")
     def test_overnight_driver(self):
         from datetime import datetime, timezone
         stamp=datetime.now(timezone.utc).isoformat()
@@ -184,7 +205,7 @@ with patch.object(o,'worker',trial),patch.object(o.time,'monotonic',side_effect=
         self.active()
         run=self.s["active_run"]
         Path(self.paths[0]).rename(self.root.parent/"moved")
-        Path(self.paths[0]).symlink_to(self.root.parent/"moved")
+        redirected_directory(Path(self.paths[0]), self.root.parent / "moved")
         with self.assertRaises(ValueError):
             check_scope(run,self.root)
         run.update(mode="overnight",phase="prepared",requested_at="2026-03-07T17:00:00-06:00",timezone="America/Chicago")

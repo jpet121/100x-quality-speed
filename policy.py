@@ -40,7 +40,10 @@ def identity(paths):
 
 
 def check_scope(run, root):
-    paths = targets(run.get("targets"), root)
+    try:
+        paths = targets(run.get("targets"), root)
+    except OSError as exc:
+        raise ValueError("Cannot verify selected scope. Check target access and redirects.") from exc
     if paths != run["targets"] or identity(paths) != run.get("identity"):
         raise ValueError("Selected scope changed. Reconcile before continuing.")
     return paths

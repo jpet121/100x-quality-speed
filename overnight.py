@@ -2,7 +2,6 @@
 import argparse
 import shutil
 from policy import TERMINAL, check_scope, decision, remember_areas
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -30,7 +29,7 @@ def read(path):
 
 
 def save(path, obj):
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as f:
         json.dump(obj, f, indent=2, ensure_ascii=False)
         f.flush()
         os.fsync(f.fileno())
@@ -183,7 +182,15 @@ def _check_launch(config, key, job):
         raise ValueError("Invalid or cancelled job directory")
 
 
+def require_linux():
+    import sys
+    if sys.platform != "linux":
+        raise ValueError("Overnight supervision requires Linux. Use standard mode.")
+
+
 def supervise(key):
+    require_linux()
+    import fcntl
     os.umask(0o077)
     config = read(CONTROL)
     state = read(STATE)
