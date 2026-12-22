@@ -26,6 +26,6 @@ See [launch prompts](INSTRUCTIONS.md) for standard and overnight runs. Standard 
 
 On Windows, install `tzdata` in your test environment for the time zone checks. Use `python` in place of `python3`.
 
-Run `python3 -B -m unittest test_control` to test the controls. Review [the mission](MISSION.md) for evidence requirements and [debugging guidance](DEBUG.md) for unresolved issues.
+Review [the mission](MISSION.md) for evidence requirements and [debugging guidance](DEBUG.md) for unresolved issues.
 
 Keep local run records private. The tracked OPTIMIZATION_STATE.json starts idle and may contain local paths after use. Review changes before committing and exclude live state from any publication.
