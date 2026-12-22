@@ -14,26 +14,7 @@ The agent measures a baseline and repeats the same task after each change.
 
 ## Quick start
 
-Use a separate workflow folder, Python 3 and a coding agent with access to the project tests.
-
-1. Choose one measurable goal.
-2. Adapt the example request below to your project path and goal.
-
-**Expected result**
-
-You can compare each verified result with the starting measurement.
-
-## Limits
-
-The name expresses ambition. Actual gains depend on the workload.
-
-## Help
-
-Read [the mission](MISSION.md) for the operating rules.
-
-## Try it
-
-Keep this folder outside the project. Open it with a coding agent that can run Python 3 and your project's tests. Replace the example path and goal in this request.
+Open this folder outside the project with a coding agent that can run Python 3 and your project tests. Replace the example path and goal with your own.
 
 > Follow MISSION.md and EXECUTION.json in this folder. Start standard mode on "/projects/inventory". Speed up CSV imports while preserving every output field and all existing tests. Report before and after timings on the same input.
 
