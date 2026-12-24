@@ -1,23 +1,17 @@
-# Private run log
+# Debug history
 
-Use this template in each run directory. Key findings by run ID and canonical target path.
-Review relevant history before edits and after interruptions. Include matching archived entries. History grants no launch authority.
+Read before starting, resuming or choosing an experiment. Check that past lessons fit the current revision and workload. Cite the relevant ID and explain how it changes your next decision.
 
-## Audit
+Append failures, conflicts, rejected ideas and lessons. Use consecutive IDs such as D001. Keep earlier entries. Omit secrets and private inputs.
 
-- Confirm mode, owner, worker, cutoff and saved state agree. Never allow concurrent writers.
-- Check permissions, user work, contract, original assertions and Git state where applicable.
-- Match claims to revision, baseline, scope and workload. Resolve discrepancies before promotion.
-- Reproduce failures in isolation. Change one cause at a time. Check the failure, neighbors and full applicable suite.
-- Append dated events. Reuse IDs for recurrences. Mirror open, reopened and blocked IDs in OPTIMIZATION_STATE.json.
+## Event template
 
-## Entry template
+- ID, date, run, build, revision and status (open, blocked, fixed, reopened or lesson)
+- Expected vs observed result, smallest reproduction and evidence
+- Confirmed cause or hypothesis, attempted change and rollback point
+- Original failure retest, related cases and regression results
+- Prevention check, limits and next action
 
-- ID, date, run, mode, target and area
-- Status — open, blocked, fixed, reopened or lesson
-- Expected and actual behavior, including conflicts
-- Reproduction steps and evidence path
-- Confirmed cause or labeled hypothesis
-- Attempted change and rollback
-- Verification and regression checks
-- Prevention, retry conditions and next action
+Retry only when the premise changes. Record why. Turn each confirmed cause into a repeatable check. Show it fails before the fix and passes afterward. Run the full checks before marking fixed. Reopen the same ID on recurrence. Append corrections when evidence changes.
+
+## Events
