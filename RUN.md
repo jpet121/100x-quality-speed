@@ -1,16 +1,13 @@
 # Run record
 
-Copy this template for each new run. Resume in the same entry. Keep prior results. Save before long operations, after experiments and at handoff.
+Make a private copy for each comparison. Link experiments to the corresponding entries in your copy of [DEBUG.md](DEBUG.md).
 
-Save [DEBUG.md](DEBUG.md) first. Write the record to a temporary file beside this one. Verify it, then replace the old record in one operation. If saving fails, keep private recovery copies of both files elsewhere and tell the owner where.
+## Project
 
-## Run
-
-- ID, request time, operator, mode, status and exclusive access
-- Night only — zone, UTC cutoff, supervisor or foreground, stop signal
-- Scope, protected requirements, revision, pending edits and backup
+- Project, baseline revision and candidate revision
+- Scope, protected requirements, pending edits and backup
 - Tasks, conditions, baseline evidence and original checks
-- Open or blocked IDs, latest event, last verified step and next action
+- Open issues and verification status
 
 ## ISO 24495-1:2023 review per build
 
@@ -40,4 +37,4 @@ Save [DEBUG.md](DEBUG.md) first. Write the record to a temporary file beside thi
 
 - Evidence, sample counts, rollback locations and limits
 - New, fixed, reopened and blocked IDs and lessons
-- Final audit, stop reason, end time, cleanup and next action
+- Recommended build, remaining risks and next steps
