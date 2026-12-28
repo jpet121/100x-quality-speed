@@ -1,6 +1,6 @@
 # 100X
 
-100X helps you compare a working project with an independent rebuild. Test both on the same tasks and keep the best verified result.
+Compare a working project and an independent rebuild on the same tasks. Keep the best verified result.
 
 These are targets for each build. Measure each one against the original baseline.
 
@@ -10,7 +10,7 @@ These are targets for each build. Measure each one against the original baseline
 
 ## Start here
 
-Choose the project, the behavior to preserve and the tasks that matter to users. Use this prompt with a coding assistant or follow the steps yourself.
+Define the required behavior and user tasks. Work directly or give this prompt to a coding assistant.
 
 > Apply 100X to [project]. Preserve [requirements and protected files]. Test [representative tasks]. Compare the independent rebuild with the original and explain which version to keep.
 
@@ -47,6 +47,8 @@ Preserve required notices, data, fixtures and tests separately. Record any requi
 A proposal, partial rewrite, wrapper or replacement of selected components cannot satisfy this step.
 
 ### Adoption gate
+
+Before timing, run [correctness checks](CHECKS.md). Record every skip in [RUN.md](RUN.md). Reject incomplete work.
 
 Run the independent build on its own before comparing it with the original and current builds.
 Use the same inputs. Compare task completion, outputs, failures, speed, memory and maintenance. Run the unchanged acceptance checks.
