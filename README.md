@@ -10,6 +10,17 @@ Use a text editor for the workflow and Python 3.10 or later for the optional evi
 2. Run `python -B -m unittest -v` from the 100X directory to test the checker. Follow [CHECKS.md](CHECKS.md) to verify your own outputs before timing.
 3. Compare the original, refinement and independent rebuild on the same workloads.
 
+## Test results
+
+The evidence checker passed all 17 tests on both platforms for [v2026.12.31](https://github.com/jpet121/100x-quality-speed/releases/tag/v2026.12.31) (commit `5e5ebf4`).
+
+| Platform | Python | Tests passed |
+| --- | --- | --- |
+| Windows 11 | 3.14.11 | 17/17 |
+| Linux | 3.13.5 | 17/17 |
+
+These tests check how the verifier handles matching, missing and contradictory evidence. Measure performance separately on your own workloads.
+
 ## Check the result
 
 Use the completed run record to decide which build to keep. Report regressions and gaps alongside timing results.
