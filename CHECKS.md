@@ -1,21 +1,18 @@
-# Check correctness before timing
+# Check before timing
 
-Freeze the expected results independently before running any build. Never generate expectations from the candidate.
-Use identical inputs for every build. Compare actual files, error behavior, ordering and refusal reasons.
-Try empty, malformed and Unicode inputs, literal backslashes, interrupted work and boundaries around a page.
-For 100-row pages test 99, 100 and 101 records. Reject order 57 for missing price and put the largest last.
-Expect 101 read, one refused and 100 written. Confirm 101 appears exactly once.
+An independent reviewer freezes expected results and a hidden test set before development. Reveal holdout results only after freezing builds. Replace exposed cases before retesting. Without separation, disclose that testing was open.
 
-Run a known good control. Then cut processing off after page one and confirm rejection.
-Also substitute a duplicate for the last record without changing counts. Reject unexplained skips and missing tests.
-If a defective build passes or a valid one fails, fix the checker before comparing speed.
+A trusted runner outside candidate control records input hashes, revisions, commands, exit codes, test discovery, raw logs and actual artifacts. Verify inputs before each run. Compare ordered contents, failures and refusal reasons against expectations. Never derive expectations from candidate output.
 
-## Optional local checker
+## Challenge the checker
 
-Use Python 3.10+ and the standard library. From this folder run `python -B -m unittest -v test_verify`.
-Repeat the controls on your project. The suite tests only the checker.
+Accept a good control. Reject truncation, equal-count duplication, missing tests, unexplained skips and reports contradicting raw evidence. Fix faulty checks before timing. Exercise empty, malformed, Unicode, literal backslash, interruption and recovery cases.
 
-Save a private contract like this for each workload. Independently capture a second file from each build.
+For 100-row pages try 99, 100 and 101 orders, largest last. Refuse 57 for missing price. For the 101-order case expect 101 read, one refused, 100 written and 101 exactly once.
+
+## Python 3.10+ checker
+
+Run `python -B -m unittest -v`, then repeat controls on your project. Save a private contract and separately captured observation per workload.
 
 ```json
 {
@@ -28,11 +25,15 @@ Save a private contract like this for each workload. Independently capture a sec
 }
 ```
 
-List each test once. Required tests must pass. Document optional skips with a reason, impact and prior approval.
-Placeholders such as `TBD` and `unknown` block acceptance.
-Record approval scope per platform.
-Supply the ordered output rows from the actual artifact. For non-record tasks omit `records` and list observed results.
-Represent empty non-record results explicitly, for example `[""]`. Use file hashes for large non-record artifacts.
-Record timings separately. Run `python verify.py contract.json observed.json` for every build, including the original.
-Exit zero confirms matching evidence only. Any other exit blocks the timing claim.
-Review raw evidence and complete [RUN.md](RUN.md). The checker cannot authenticate the contract or infer missing requirements.
+Required tests must pass. Optional skips need prior platform approval and meaningful details. Avoid placeholders like TBD. For non-record tasks omit `records`. List results, using `[""]` for empty text or hashes for large files. Decimal values compare exactly (1.00 equals 10e-1). Integers, decimals, booleans and signed output zeros remain distinct.
+
+```sh
+python verify.py contract.json observed.json --artifact rows.json --events tests.jsonl
+```
+
+Use distinct files for every build including baseline. Both flags are optional for comparison alone. Require each applicable source for verified claims.
+
+- Artifact contains the actual JSON output array, here `[[101,1010]]`.
+- Events contain one JSON pair per test line, e.g. `["orders","pass"]`. Use the entire exception object for skips.
+
+Nonzero exit blocks timing. Zero confirms agreement only. Review capture provenance, raw evidence and missing requirements separately.

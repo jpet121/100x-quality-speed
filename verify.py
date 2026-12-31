@@ -1,6 +1,7 @@
 """Compare a build's observations with an independently reviewed JSON contract."""
 import argparse
 import json
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 
@@ -17,11 +18,63 @@ def unique(pairs):
     return result
 
 
+NEGATIVE_ZERO = object()
+
+
+def integer(token):
+    # Keep -0 distinct from both integer 0 and decimal -0.0.
+    return NEGATIVE_ZERO if token == "-0" else int(token)
+
+
+def decimal(token):
+    try:
+        return Decimal(token)
+    except InvalidOperation as error:
+        raise ValueError("Unsupported decimal exponent") from error
+
+
+def invalid_constant(token):
+    raise ValueError(f"Invalid JSON number: {token}")
+
+
+def decode(data):
+    return json.loads(data, object_pairs_hook=unique, parse_int=integer,
+                      parse_float=decimal, parse_constant=invalid_constant)
+
+
 def load(path):
-    return json.loads(path.read_bytes(), object_pairs_hook=unique)
+    run = decode(path.read_bytes())
+    # Record counts are quantities. Only output values preserve signed zero.
+    records = run.get("records") if isinstance(run, dict) else None
+    if isinstance(records, dict):
+        for key in ("read", "written"):
+            if records.get(key) is NEGATIVE_ZERO:
+                records[key] = 0
+    return run
 
 
-canonical = json.JSONEncoder(sort_keys=True, allow_nan=False).encode
+def same_output(left, right):
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, list):
+        if len(left) != len(right):
+            return False
+        for a, b in zip(left, right):
+            if not same_output(a, b):
+                return False
+        return True
+    if isinstance(left, dict):
+        if left.keys() != right.keys():
+            return False
+        for key in left:
+            if not same_output(left[key], right[key]):
+                return False
+        return True
+    if isinstance(left, Decimal):
+        return left.is_signed() == right.is_signed() and left == right
+    if isinstance(left, float):
+        return json.dumps(left, allow_nan=False) == json.dumps(right, allow_nan=False)
+    return left == right
 
 
 def documented(value):
@@ -69,18 +122,51 @@ def verify(expected, actual):
     require(expected["tests"] == tests, "tests differs from contract")
     require(expected.get("records") == actual.get("records"), "records differs from contract")
     # Preserve JSON distinctions such as true versus 1, and signed zero.
-    require(canonical(expected["output"]) == canonical(actual["output"]), "output differs from contract")
+    require(same_output(expected["output"], actual["output"]), "output differs from contract")
     return {"total": len(tests), "passed": len(tests) - len(skips), "failed": 0,
             "skipped": len(skips), "exceptions": skips, "unexplained": 0}
+
+
+def check_events(path, tests):
+    seen = set()
+    with path.open(encoding="utf-8-sig") as stream:
+        for number, line in enumerate(stream, 1):
+            event = decode(line)
+            require(isinstance(event, list) and len(event) == 2
+                    and isinstance(event[0], str), f"Invalid event on line {number}")
+            name, status = event
+            require(name not in seen, f"Duplicate event for {name}")
+            require(name in tests and status == tests[name], f"Unexpected result for {name}")
+            seen.add(name)
+    require(seen == tests.keys(), "Missing test events")
+
+
+def compare(contract, observed, artifact=None, events=None):
+    paths = [p for p in (contract, observed, artifact, events) if p is not None]
+    for i, path in enumerate(paths):
+        require(path.is_file(), f"Expected a regular file: {path}")
+        require(not any(path.samefile(other) for other in paths[:i]),
+                "Use distinct files for independent evidence")
+    expected = load(contract)
+    summary = verify(expected, load(observed))
+    if artifact is not None:
+        require(same_output(expected["output"], decode(artifact.read_bytes())),
+                "Artifact differs from contract")
+    if events is not None:
+        check_events(events, expected["tests"])
+    summary["artifact_checked"] = artifact is not None
+    summary["events_checked"] = events is not None
+    return summary
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("contract", type=Path)
     parser.add_argument("observed", type=Path)
+    parser.add_argument("--artifact", type=Path, help="Actual JSON output array")
+    parser.add_argument("--events", type=Path, help="Runner JSON lines [test ID, result]")
     args = parser.parse_args()
     try:
-        require(not args.contract.samefile(args.observed), "Use independent evidence")
-        print(json.dumps(verify(load(args.contract), load(args.observed)), indent=2))
-    except (OSError, ValueError) as error:
+        print(json.dumps(compare(**vars(args)), indent=2))
+    except (OSError, ValueError, RecursionError) as error:
         parser.exit(1, f"BLOCKED: {error}\n")

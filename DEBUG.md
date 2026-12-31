@@ -1,17 +1,13 @@
-# Debug history
+# Private debug history
 
-Read before starting, resuming or choosing an experiment. Check that past lessons fit the current revision and workload. Cite the relevant ID and explain how it changes your next decision.
+Consult before starting, resuming or changing direction. Cite applicable IDs. Append corrections without overwriting history. Exclude secrets and private inputs.
 
-Append failures, conflicts, rejected ideas and lessons. Use consecutive IDs such as D001. Keep earlier entries. Omit secrets and private inputs.
+## D001
 
-## Event template
+- Date, run, build, revision, status
+- Expected versus observed, minimal reproduction, evidence
+- Cause or hypothesis, change, rollback point
+- Failing check before fix, retest, related cases, full regression results
+- Lessons, limits, next action
 
-- ID, date, run, build, revision and status (open, blocked, fixed, reopened or lesson)
-- Expected vs observed result, smallest reproduction and evidence
-- Confirmed cause or hypothesis, attempted change and rollback point
-- Original failure retest, related cases and regression results
-- Prevention check, limits and next action
-
-Retry only when the premise changes. Record why. Turn each confirmed cause into a repeatable check. Show it fails before the fix and passes afterward. Run the full checks before marking fixed. Reopen the same ID on recurrence. Append corrections when evidence changes.
-
-## Events
+Number new events consecutively. Reopen recurring IDs. Retry only when assumptions change. Explain why. Require repeatable prevention checks and full verification before closure.

@@ -26,6 +26,49 @@ def process(orders, limit=None):
 
 
 class Gate(unittest.TestCase):
+    def test_signed_zero_counts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = [Path(folder) / name for name in ("expected.json", "actual.json")]
+            for token, code in [("-0", 0), ("0", 0), ("false", 1), ("0.0", 1)]:
+                with self.subTest(token=token):
+                    for path, count in zip(paths, ("-0", token)):
+                        path.write_text('{"tests":{"empty":"pass"},"output":[],'
+                                        '"records":{"read":' + count + ',"refused":{},'
+                                        '"written":' + count + '}}', encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, "-B", Path(__file__).with_name("verify.py"), *paths],
+                        capture_output=True)
+                    self.assertEqual(result.returncode, code, result.stderr)
+
+    def test_numeric_cli(self):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = [Path(folder) / name for name in ("expected.json", "actual.json")]
+            nested = "[" * 700 + "0.1" + "]" * 700
+            for left, right, code in [
+                (nested, nested, 0),
+                ("0.1", "0.10000000000000001", 1),
+                ("-0", "0", 1),
+                ("-0.0", "0.0", 1),
+                ("-0", "-0.0", 1),
+                ("true", "1", 1),
+                ("1", "1.0", 1),
+                ("1e-400", "0.0", 1),
+                ("0.10000000000000001", "0.10000000000000001", 0),
+                ("1.00", "10e-1", 0),
+                ("-0", "-0", 0),
+                ("NaN", "NaN", 1),
+            ]:
+                with self.subTest(left=left, right=right):
+                    for path, token in zip(paths, (left, right)):
+                        path.write_text('{"tests":{"edge":"pass"},"output":[{"n":'
+                                        + token + '}]}', encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, "-B", Path(__file__).with_name("verify.py"), *paths],
+                        capture_output=True)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    if code:
+                        self.assertIn(b"BLOCKED", result.stderr)
+
     def setUp(self):
         self.orders = [(i, None if i == 57 else i * 10) for i in range(1, 102)]
         self.expected = dict(tests={"orders": "pass"},

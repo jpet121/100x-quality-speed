@@ -1,78 +1,57 @@
 # 100X
 
-Compare a working project and an independent rebuild on the same tasks. Keep the best verified result.
+Compare performance optimization changes and an independent rebuild against the original using matched benchmarks and regression tests.
 
-These are targets for each build. Measure each one against the original baseline.
+## Quick start
 
-| Speed | Failures at equal exposure | Required checks | Regressions |
-|---|---|---|---|
-| 100× faster | 100× fewer (99% reduction) | 100% pass | 0 |
+Use a text editor for the workflow and Python 3.10 or later for the optional evidence checker.
 
-## Start here
+1. Copy [RUN.md](RUN.md) and [DEBUG.md](DEBUG.md) outside your project. Record the tasks, inputs and acceptance criteria.
+2. Run `python -B -m unittest -v` from the 100X directory to test the checker. Follow [CHECKS.md](CHECKS.md) to verify your own outputs before timing.
+3. Compare the original, refinement and independent rebuild on the same workloads.
 
-Define the required behavior and user tasks. Work directly or give this prompt to a coding assistant.
+## Check the result
 
-> Apply 100X to [project]. Preserve [requirements and protected files]. Test [representative tasks]. Compare the independent rebuild with the original and explain which version to keep.
+Use the completed run record to decide which build to keep. Report regressions and gaps alongside timing results.
 
-## 1. Establish the baseline
+## Limitations
 
-Keep the original intact and verify that you can restore it. Account for pending edits and avoid concurrent changes to the same files.
+The 100× speed and 99% failure reduction targets are goals. The checker verifies supplied evidence and cannot prove its origin.
 
-Use [RUN.md](RUN.md) to record the revision, test conditions, workloads, expected outputs, timings and failures. Mark missing evidence unverified. Use [DEBUG.md](DEBUG.md) to track problems and check whether past findings still apply.
+## Workflow
 
-Keep working records outside the project. The two templates contain no project data.
+> Apply 100X to [project]. Preserve [requirements and files]. Compare the original, refinement and independent rebuild on [tasks]. Recommend which to keep.
 
-## 2. Use ISO 24495-1:2023 first
+Targets per build against the original are 100× faster, 99% fewer failures at equal exposure, all required checks passing and zero regressions. Report partial gains honestly.
 
-Apply *Plain language — Part 1: Governing principles and guidelines* to every build. Identify readers and tasks. Review instructions, prompts, screens, errors and help. In an isolated copy, cut unnecessary text now.
+## 1. Freeze the comparison
 
-| Reader need | Edit | Check |
-|---|---|---|
-| Relevance | Remove filler, duplication and obsolete steps. | Account for each requirement, warning and exception. |
-| Findability | Put the first action up front. Group steps by task. | Locate prerequisites, next steps and recovery advice. |
-| Understanding | Name the actor and action. Explain unfamiliar terms. | Ask readers to explain consequences in their own words. |
-| Use | Place warnings before risks. Show expected results. | Try a typical task and recover from an error. |
+Protect pending edits, prevent concurrent changes and verify restoration. Keep private copies of [RUN.md](RUN.md) and [DEBUG.md](DEBUG.md) outside the project. Freeze tasks, inputs, acceptance checks and [independent evidence](CHECKS.md) before execution.
 
-Preserve exact commands, data fields, accessibility, required notices and useful safety reminders. Restore lost meaning and retest. Distinguish a walkthrough from a reader test. Record gaps or the absence of reader-facing text. This review alone proves neither certification nor a performance gain.
+Set a budget and minimum worthwhile improvement. Spend more trials on noisy tasks and more fault tests on costly failures. Never reduce required coverage to fit the budget.
 
-## 3. Mandatory for every build
+## 2. Review language first
 
-**Knowing what you know now?  Build What Should Have Been Built in the First Place**
+Apply ISO 24495-1:2023 principles to each build in isolation. Identify readers and tasks. Cut irrelevant instructions, prompts, screen text, errors and help. Put actions first and warnings before risks. Preserve meaning, commands, fields, notices and accessibility.
 
-Learn the requirements, constraints, failure history and intended outcomes. Then start a separate, complete standalone build in an empty folder.
-Use your own judgment. Choose the simplest design that serves the users. You control the structure, tools and implementation.
+Can readers find prerequisites and recovery steps, explain consequences, complete a task and recover? Restore omissions and retest. Label walkthroughs, reader tests and gaps separately. Review establishes neither certification nor speed.
 
-Use the existing build for requirements and comparison only. Never seed the new folder with its implementation.
-Preserve required notices, data, fixtures and tests separately. Record any required reuse.
-A proposal, partial rewrite, wrapper or replacement of selected components cannot satisfy this step.
+## 3. Rebuild independently
 
-### Adoption gate
+For every project, start a complete standalone alternative in an empty folder. Use the original only for requirements, history and comparison. Choose the simplest suitable design. Separate required notices, data, fixtures and tests. Record reuse and prove standalone launch. Wrappers, copied implementations and partial rewrites fail this requirement.
 
-Before timing, run [correctness checks](CHECKS.md). Record every skip in [RUN.md](RUN.md). Reject incomplete work.
+## 4. Challenge each build
 
-Run the independent build on its own before comparing it with the original and current builds.
-Use the same inputs. Compare task completion, outputs, failures, speed, memory and maintenance. Run the unchanged acceptance checks.
-Record the starting folder, evidence and decision privately. Keep the best verified build.
-If required behavior or verification is missing, keep the candidate separate and report the gap.
+Consult debug history. Predict how one change addresses the largest measured risk or delay and what would disprove it. Run unchanged original checks and independent controls on intended platforms. Include security, accessibility, portability and recovery. Recheck language and design. Revert only your failed edits.
 
-## 4. Improve and test
+Try another design when stalled. Stop optional work at budget or after two consecutive experiments below the agreed threshold. Keep incomplete or regressing builds separate. Retain the last verified version.
 
-1. Consult the debug history. Choose the largest measured delay or risk. Predict a result and state what would disprove it.
-2. Test one change at a time. If progress stalls, compare a different design. Check normal, boundary, malformed, interrupted and recovery cases. Verify outputs, accuracy, error handling, security, accessibility and portability on intended platforms.
-3. Repeat all original checks without weakening them. Recheck the language and design decisions. Hold changes with unresolved conflicts, regressions or incomplete required checks. Revert only your own failed edits.
-4. Record the result and any remaining uncertainty. If a change fails, keep the last verified version and use the evidence to choose the next experiment.
+## 5. Decide
 
-## 5. Measure and decide
+Time only correct, equivalent workloads. Alternate builds under matched conditions. Divide summed original task medians by summed candidate medians. Reject missing or nonpositive samples.
 
-Keep the original baseline and its task mix. Match test conditions. Report each build separately.
+Count each failed case once. Require identical nonempty exposure and complete counts. Divide original failures by candidate failures only when both are positive. Otherwise report counts, mark reduction unverified and expand cases equally. New failures remain regressions.
 
-- **Speed.** Alternate original and candidate trials. Record samples and median elapsed time per task. Divide the sum of original medians by the sum of candidate medians for the same mix. Reject missing or nonpositive timings. A single shortcut cannot establish a whole-build gain.
-- **Quality.** Use identical cases. Reject unequal exposure, empty samples and missing counts. Count each failed case once. When both counts are positive, divide original failures by current failures. Report passes, totals and pass-rate change in percentage points. Closed issues do not measure failures.
-- **Zero counts.** Never divide by zero. With no current failures, report zero observed failures. Mark the factor unverified. Expand both test sets equally. A clean baseline gives no measurable reduction. New failures are regressions even if totals improve.
-- **Overall.** Sum matched times and pool comparable case counts before dividing. Never average ratios. Identify any missing build or incompatible data and withhold the affected overall claim.
+Pool comparable counts and sum matched times before dividing. Never average ratios. Withhold incomplete or incompatible aggregates. Mark each target met, missed or unverified. Overall success requires all four on every build.
 
-Mark each target met, missed or unverified. Keep verified partial gains without declaring success. Every build must meet all four targets for overall success.
-
-## 6. Report the result
-
-Show which build you recommend, what changed and how to reproduce the comparison. Include any failed or unverified checks, tradeoffs and recovery steps. Keep private inputs, logs and working records out of the release.
+Recommend the best verified tradeoff, including keeping the original. Explain changes, evidence, maintenance cost, limits, reproduction and rollback. Exclude private records from releases.
