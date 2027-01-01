@@ -15,4 +15,8 @@
 
 ## Handoff
 
-For each build and overall, report times and gain, failures and reduction, passes/totals and percentage-point change, required checks, regressions and verdict. Include recommendation, lessons, limits, rollback and next steps.
+Report times, gains, failure reduction and pass counts against totals for each build and overall. Include percentage-point changes, required checks, regressions and the verdict. Include recommendation, lessons, limits, rollback and next steps.
+
+Record each language, justification, toolchain and identical workload hashes.
+Document reliability, interruption recovery, installation and distribution, maintenance, security and downstream verification.
+Attach raw trials, single-process scope, median tolerance and hard memory ceiling. Explain any simplicity tradeoff.

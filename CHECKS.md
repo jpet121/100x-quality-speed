@@ -37,3 +37,19 @@ Use distinct files for every build including baseline. Both flags are optional f
 - Events contain one JSON pair per test line, e.g. `["orders","pass"]`. Use the entire exception object for skips.
 
 Nonzero exit blocks timing. Zero confirms agreement only. Review capture provenance, raw evidence and missing requirements separately.
+
+## Single-process measurements
+
+Run `python -B verify.py --benchmark plan.json` outside candidate control with trusted commands.
+Supply input and contract paths plus input_sha256 and contract_sha256. Specify scope as single-process.
+Set runs (2–100), timeout_s, max_ns, max_bytes and tolerance_pct. Tolerance applies to median elapsed time.
+Provide builds.original and at least one alternative. Each needs language, argv, burden and review_passed.
+Use burden counts for steps, dependencies and maintainers. Justify each language change with reason.
+Under capabilities confirm build, test, analysis, dependencies, security, package, install and maintain.
+Under rubric document reliability, recovery, distribution, maintainability, security and coverage.
+Commands read identical stdin and emit observed JSON on stdout and test events on stderr.
+Use trusted capture. Reject unverified runner provenance. Preserve raw observations separately.
+Linux reports per-child wait4 ru_maxrss normalized from KiB. Windows reports peak working set in bytes.
+Both measure the launched process only. Descendant and aggregate memory remain unverified.
+For each build, include artifact as an exact argv element and build_sha256 as its frozen SHA-256.
+Use a distinct artifact per candidate. Retain the report privately because it contains raw observations and events.

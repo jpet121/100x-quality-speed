@@ -53,23 +53,17 @@ def load(path):
     return run
 
 
+def same_object(left, right):
+    return left.keys()==right.keys() and all(same_output(left[k],right[k]) for k in left)
+
+
 def same_output(left, right):
     if type(left) is not type(right):
         return False
     if isinstance(left, list):
-        if len(left) != len(right):
-            return False
-        for a, b in zip(left, right):
-            if not same_output(a, b):
-                return False
-        return True
+        return len(left)==len(right) and all(map(same_output,left,right))
     if isinstance(left, dict):
-        if left.keys() != right.keys():
-            return False
-        for key in left:
-            if not same_output(left[key], right[key]):
-                return False
-        return True
+        return same_object(left,right)
     if isinstance(left, Decimal):
         return left.is_signed() == right.is_signed() and left == right
     if isinstance(left, float):
@@ -94,13 +88,18 @@ def validate(run):
         reconcile(run["records"], len(run["output"]))
 
 
+def valid_refusals(refused):
+    return isinstance(refused,dict) and all(
+        key.strip() and isinstance(reason,str) and reason.strip()
+        for key,reason in refused.items())
+
+
 def reconcile(records, size):
     require(isinstance(records, dict) and set(records) == {"read", "refused", "written"},
             "Missing record counts")
     read, refused, written = (records[k] for k in ("read", "refused", "written"))
     require(type(read) is int and type(written) is int and written >= 0, "Invalid counts")
-    require(isinstance(refused, dict) and all(k.strip() and isinstance(v, str) and v.strip()
-            for k, v in refused.items()), "Missing refusal ID or reason")
+    require(valid_refusals(refused), "Missing refusal ID or reason")
     require(read == written + len(refused) and written == size,
             "Record counts disagree with output")
 
@@ -159,7 +158,20 @@ def compare(contract, observed, artifact=None, events=None):
     return summary
 
 
-if __name__ == "__main__":
+def main():
+    import sys
+    if sys.argv[1:2] == ['--benchmark']:
+        import measurement
+        import subprocess
+        try:
+            require(len(sys.argv) == 3, 'Supply a benchmark plan')
+            plan = json.loads(Path(sys.argv[2]).read_bytes(), object_pairs_hook=unique)
+            result = measurement.benchmark(plan, sys.modules[__name__])
+            print(json.dumps(result, indent=2))
+            return 0 if result['verified'] else 1
+        except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            sys.exit(f'BLOCKED: {exc}')
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("contract", type=Path)
     parser.add_argument("observed", type=Path)
@@ -170,3 +182,7 @@ if __name__ == "__main__":
         print(json.dumps(compare(**vars(args)), indent=2))
     except (OSError, ValueError, RecursionError) as error:
         parser.exit(1, f"BLOCKED: {error}\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

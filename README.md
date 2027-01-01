@@ -66,3 +66,7 @@ Count each failed case once. Require identical nonempty exposure and complete co
 Pool comparable counts and sum matched times before dividing. Never average ratios. Withhold incomplete or incompatible aggregates. Mark each target met, missed or unverified. Overall success requires all four on every build.
 
 Recommend the best verified tradeoff, including keeping the original. Explain changes, evidence, maintenance cost, limits, reproduction and rollback. Exclude private records from releases.
+
+Use [single-process measurements](CHECKS.md#single-process-measurements) for matched executable workloads.
+Keep the original when it meets requirements and no simpler verified alternative exists.
+Require evidence for every downstream capability before considering another language. Never select by speed alone.
