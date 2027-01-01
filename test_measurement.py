@@ -34,6 +34,14 @@ print(json.dumps(['case','pass']),file=sys.stderr)
             path.write_text(code+'# '+name)
             item.update(artifact=str(path),build_sha256=m.digest(path),argv=[sys.executable,'-B',str(path)])
 
+    def test_direct_python_child(self):
+        import os
+        import measurement
+        out = self.root/'identity.json'
+        code = 'import json,os,sys;print(json.dumps([os.getppid(),sys.prefix,sys.executable]))'
+        measurement.capture([sys.executable,'-B','-c',code], Path(__file__), out, self.root/'stderr', 10)
+        self.assertEqual(json.loads(out.read_text()), [os.getpid(),sys.prefix,sys.executable])
+
     def test_matched(self):
         result=m.benchmark(self.plan,verify)
         self.assertEqual(result['recommendation'],'original')

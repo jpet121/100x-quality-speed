@@ -53,11 +53,27 @@ def wait_peak(child, timeout):
     return windows_peak(child)
 
 
+def launch_options(program):
+    # A Windows venv redirector would give us its own small working set.
+    if sys.platform != 'win32':
+        return {}
+    import shutil
+    path = Path(shutil.which(program) or program)
+    if path == Path(sys.executable) and sys.prefix != sys.base_prefix:
+        base = getattr(sys, '_base_executable', None)
+        require(base and Path(base) != path, 'Unverified Windows venv interpreter')
+        return dict(executable=base, env=dict(os.environ, __PYVENV_LAUNCHER__=sys.executable))
+    if path.name.lower() in ('python.exe', 'pythonw.exe') and (path.parent.parent/'pyvenv.cfg').is_file():
+        raise ValueError('Run measurement from the same Windows Python environment')
+    return {}
+
+
 def capture(argv, source, output, events, timeout, cwd=None):
     require(isinstance(argv, list) and argv and all(type(x) is str for x in argv), 'Expected argv')
     with source.open('rb') as inp, output.open('xb') as out, events.open('xb') as log:
         start = time.perf_counter_ns()
-        with subprocess.Popen(argv, cwd=cwd, stdin=inp, stdout=out, stderr=log) as child:
+        with subprocess.Popen(argv, cwd=cwd, stdin=inp, stdout=out, stderr=log,
+                              **launch_options(argv[0])) as child:
             try:
                 peak = wait_peak(child, timeout)
                 elapsed = time.perf_counter_ns() - start
